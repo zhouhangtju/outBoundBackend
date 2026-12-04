@@ -7,7 +7,7 @@ import org.springframework.scheduling.annotation.Async;
 public interface UploadDataService {
 
 
-    ReceiveResponse uploadResult(RemoteCallResultDto resultDto,String taskName);
+    ReceiveResponse uploadResult(RemoteCallResultDto resultDto,String taskName,String phoneNumber);
 
     PoorQualityResultResponse uploadPoorQualityResult(PoorQualityResultRequest resultRequest);
     //@Async("asyncExecutor")

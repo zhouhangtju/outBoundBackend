@@ -76,6 +76,7 @@ public class RemoteCallResultSchedule {
             taskMapping.put("存量维系", TaskTypeEnum.SATISFACTION_SURVEY_FOLLOW_UP_DD);
 
 
+            boolean allSucceeded = true;
             // 遍历生成CSV并上传
             for (Map.Entry<String, List<RemoteCallResult>> entry : groupedData.entrySet()) {
                 String taskName = entry.getKey();
@@ -84,69 +85,72 @@ public class RemoteCallResultSchedule {
                 if(taskName.equals(CommonBusinessStrEnum.INSTALLATION_COMPLETION)){
                     List<RemoteCallResult> ningboList = dataList.stream().filter(r -> r.getCity().equals("宁波")).collect(Collectors.toList());
 
-                    getTaskTypeEnum(taskMapping, "装机竣工-宁波", ningboList);
+                    boolean installationSucceeded = exportTask(taskMapping, "装机竣工-宁波", ningboList);
 
                     List<RemoteCallResult> noNingboList = dataList.stream().filter(r -> !r.getCity().equals("宁波")).collect(Collectors.toList());
 
-                    getTaskTypeEnum(taskMapping, "装机竣工-除宁波地市外", noNingboList);
+                    installationSucceeded &= exportTask(taskMapping, "装机竣工-除宁波地市外", noNingboList);
 
-                    log.info("装机竣工执行完成");
+                    if (installationSucceeded) {
+                        log.info("装机竣工执行完成");
+                    }
+                    allSucceeded &= installationSucceeded;
 
                 }
 
 
                 if(taskName.equals(CommonBusinessStrEnum.POOR_QUALITY_DISPATCHING_ORDERS)){
 
-                    getTaskTypeEnum(taskMapping, "质差派单", dataList);
-
-                    log.info("质差派单执行完成");
+                    allSucceeded &= exportTask(taskMapping, "质差派单", dataList);
 
                 }
 
                 if(taskName.equals(CommonBusinessStrEnum.POOR_QUALITY_REPAIR_HAS_BEEN_FOLLOWED_UP)){
 
-                    getTaskTypeEnum(taskMapping, "质差修复已上门回访", dataList);
-
-                    log.info("质差修复已上门回访执行完成");
+                    allSucceeded &= exportTask(taskMapping, "质差修复已上门回访", dataList);
 
                 }
 
                 if(taskName.equals(CommonBusinessStrEnum.COMPLAINT_FORM_CLOSING_FOLLOW_UP)){
 
-                    getTaskTypeEnum(taskMapping, "投诉单报结回访", dataList);
-
-                    log.info("投诉单报结回访执行完成");
+                    allSucceeded &= exportTask(taskMapping, "投诉单报结回访", dataList);
 
                 }
 
                 if (taskName.equals(CommonBusinessStrEnum.SATISFACTION_SURVEY_FOLLOW_UP_DD)) {
 
-                    getTaskTypeEnum(taskMapping, "存量维系", dataList);
-
-                    log.info("存量维系执行完成");
+                    allSucceeded &= exportTask(taskMapping, "存量维系", dataList);
                 }
 
             }
 
-            log.info("定时任务执行完成");
+            if (allSucceeded) {
+                log.info("定时任务执行完成");
+            } else {
+                log.error("定时任务有部分导出或上传失败，请查看各任务的错误日志");
+            }
 
         } catch (Exception e) {
             log.error("定时任务执行失败", e);
         }
     }
 
-    private TaskTypeEnum getTaskTypeEnum(Map<String, TaskTypeEnum> taskMapping, String taskName, List<RemoteCallResult> dataList) {
+    private boolean exportTask(Map<String, TaskTypeEnum> taskMapping, String taskName, List<RemoteCallResult> dataList) {
         TaskTypeEnum taskType = taskMapping.get(taskName);
         if (taskType == null) {
             log.warn("未识别的任务类型: {}", taskName);
-            return null;
+            return false;
         }
 
         try {
             csvExportService.exportAndUploadCsv(dataList, taskType);
+            if (!dataList.isEmpty()) {
+                log.info("{}执行完成", taskName);
+            }
+            return true;
         } catch (Exception e) {
             log.error("处理任务类型 {} 失败", taskName, e);
+            return false;
         }
-        return taskType;
     }
 }

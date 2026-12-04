@@ -188,28 +188,28 @@ public class CallbackServiceimpl implements ICallbackSevice {
                         resultDto = newStockMaintenanceTypeTwo(callRecordData);
                         resultDto.setOrderid(orderId);
                         log.info("存量维系场景结果{}", resultDto);
-                        uploadDataService.uploadResult(resultDto, taskStr);
+                        uploadDataService.uploadResult(resultDto, taskStr,phoneNumber);
                     }
                     if (taskName.contains("装机单竣工回访")) {
                         //RemoteCallResultDto resultDto = checkInstallationCompletion(callbackData);
                         resultDto = newCheckInstallationCompletion(callRecordData);
                         resultDto.setOrderid(orderId);
                         log.info("装机单竣工回访场景结果{}", resultDto);
-                        uploadDataService.uploadResult(resultDto, taskStr);
+                        uploadDataService.uploadResult(resultDto, taskStr,phoneNumber);
                     }
                     if (taskName.contains("投诉单报结")) {
                         //RemoteCallResultDto resultDto = followUpResolvedComplaints(callbackData);
                         resultDto = newFollowUpResolvedComplaints(callRecordData);
                         resultDto.setOrderid(orderId);
                         log.info("投诉单报结回访场景结果{}", resultDto);
-                        uploadDataService.uploadResult(resultDto, taskStr);
+                        uploadDataService.uploadResult(resultDto, taskStr,phoneNumber);
                     }
                     if (taskName.contains("质差修复已上门")) {
                         // RemoteCallResultDto resultDto = sendPoorQualitySurvey(callbackData);
                         resultDto = newSendPoorQualitySurvey(callRecordData);
                         resultDto.setOrderid(orderId);
                         log.info("质差修复已上门场景结果{}", resultDto);
-                        uploadDataService.uploadResult(resultDto, taskStr);
+                        uploadDataService.uploadResult(resultDto, taskStr,phoneNumber);
                     }
                     if (taskName.contains("质差派单")) {
                         //RemoteCallResultDto resultDto = createPoorQualityDispatchSurvey(callbackData);

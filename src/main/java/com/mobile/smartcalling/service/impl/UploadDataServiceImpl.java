@@ -33,7 +33,7 @@ public class UploadDataServiceImpl implements UploadDataService {
     private RestTemplate restTemplate;
 
     @Override
-    public ReceiveResponse uploadResult(RemoteCallResultDto resultDto,String taskName) {
+    public ReceiveResponse uploadResult(RemoteCallResultDto resultDto,String taskName,String phoneNumber) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
         // 构建请求体
@@ -46,10 +46,10 @@ public class UploadDataServiceImpl implements UploadDataService {
         if (response.getStatusCodeValue() == 200) {
             String res = response.getBody();
             JSONObject json = JSONObject.parseObject(res);
-            log.info(taskName+"外呼结果接收接口调用情况{}",json);
+            log.info(taskName+"外呼结果接收接口成功 电话号是：{} 任务名称是：{} 调用情况 {}",phoneNumber,taskName,json);
 
         }else {
-            log.info("外呼结果接收接口调用失败");
+            log.info("外呼结果接收接口调用失败 电话号是：{} 任务名称是：{}",phoneNumber,taskName);
         }
         return null;
     }
@@ -58,20 +58,21 @@ public class UploadDataServiceImpl implements UploadDataService {
     public PoorQualityResultResponse uploadPoorQualityResult(PoorQualityResultRequest resultRequest) {
         HttpHeaders headers = new HttpHeaders();
         headers.setContentType(MediaType.APPLICATION_JSON);
+        String jsonString = JSON.toJSONString(resultRequest);
         // 构建请求体
 
 
         // 构建URI
-       // String url = "http://10.76.148.79:36035/trackImportController/saveOutbound";
-        String url = "http://188.109.44.130:8002/cxy/trackImportController/saveOutbound";
+        String url = "http://10.76.148.79:36035/trackImportController/saveOutbound";
+//        String url = "http://188.109.44.130:8002/cxy/trackImportController/saveOutbound";
         // 发送POST请求
         ResponseEntity<String> response = restTemplate.postForEntity(url, resultRequest, String.class);
         if (response.getStatusCodeValue() == 200) {
             String res = response.getBody();
             JSONObject json = JSONObject.parseObject(res);
-            log.info("质差结果接收接口调用情况{}",json);
+            log.info("质差结果接收接口调用情况{} 入参是：{}",json,jsonString);
         }else {
-            log.info("质差结果接收接口调用失败");
+            log.info("质差结果接收接口调用失败{} 入参是：{}",response.getStatusCodeValue(),jsonString);
         }
         return null;
     }

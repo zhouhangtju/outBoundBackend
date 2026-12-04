@@ -14,7 +14,6 @@ import org.springframework.scheduling.annotation.Scheduled;
 import org.springframework.stereotype.Component;
 
 import java.util.Date;
-import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
@@ -67,11 +66,6 @@ public class SatisfactionTask {
             Map<String, List<RemoteCallResult>> groupedData = allData.stream()
                     .collect(Collectors.groupingBy(RemoteCallResult::getTask));
 
-            // 定义任务类型映射
-            Map<String, TaskTypeEnum> taskMapping = new HashMap<>();
-            taskMapping.put("存量维系", TaskTypeEnum.SATISFACTION_SURVEY_FOLLOW_UP_DD);
-
-
             // 遍历生成CSV并上传
             for (Map.Entry<String, List<RemoteCallResult>> entry : groupedData.entrySet()) {
                 String taskName = entry.getKey();
@@ -80,7 +74,7 @@ public class SatisfactionTask {
 
                 if (taskName.equals(CommonBusinessStrEnum.SATISFACTION_SURVEY_FOLLOW_UP_DD)) {
 
-                    getTaskTypeEnum(taskMapping, "存量维系", dataList);
+                    csvExportService.exportAndUploadCsvSatisfaction(dataList, TaskTypeEnum.SATISFACTION_SURVEY_FOLLOW_UP_DD);
 
                     log.info("存量维系执行完成");
                 }
@@ -94,18 +88,4 @@ public class SatisfactionTask {
         }
     }
 
-    private TaskTypeEnum getTaskTypeEnum(Map<String, TaskTypeEnum> taskMapping, String taskName, List<RemoteCallResult> dataList) {
-        TaskTypeEnum taskType = taskMapping.get(taskName);
-        if (taskType == null) {
-            log.warn("未识别的任务类型: {}", taskName);
-            return null;
-        }
-
-        try {
-            csvExportService.exportAndUploadCsvSatisfaction(dataList, taskType);
-        } catch (Exception e) {
-            log.error("处理任务类型 {} 失败", taskName, e);
-        }
-        return taskType;
-    }
 }

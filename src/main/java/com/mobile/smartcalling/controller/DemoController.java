@@ -7,6 +7,7 @@ import com.mobile.smartcalling.service.IReadCSVService;
 import com.mobile.smartcalling.service.UploadCSVService;
 import com.mobile.smartcalling.service.UploadDataService;
 import com.mobile.smartcalling.service.impl.CallbackServiceimpl;
+import com.mobile.smartcalling.service.impl.CsvExportService;
 import com.mobile.smartcalling.task.ExistUsersResultTask;
 import com.mobile.smartcalling.task.OutboundCallListTask;
 import com.mobile.smartcalling.util.FtpUtil;
@@ -16,10 +17,16 @@ import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.lang3.time.DateUtils;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.http.HttpStatus;
 import org.springframework.web.bind.annotation.*;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.web.server.ResponseStatusException;
 
+import javax.servlet.http.HttpServletRequest;
+import java.io.IOException;
+import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
+import java.time.LocalDate;
 import java.util.*;
 
 @RestController
@@ -51,6 +58,21 @@ public class DemoController {
 
     @Autowired
     private CallbackServiceimpl callbackServiceimpl;
+
+    @Autowired
+    private CsvExportService csvExportService;
+
+    @PostMapping("/exportPoorQualityDispatch")
+    @ApiOperation("导出 2026-11-20 之后的质差派单外呼结果到 /tmp")
+    public Map<String, Object> exportPoorQualityDispatch(HttpServletRequest request) throws IOException {
+        String remoteAddress = request.getRemoteAddr();
+        boolean loopback = "127.0.0.1".equals(remoteAddress) || "::1".equals(remoteAddress)
+                || "0:0:0:0:0:0:0:1".equals(remoteAddress);
+        if (!loopback || request.getHeader("Origin") != null) {
+            throw new ResponseStatusException(HttpStatus.FORBIDDEN, "本接口仅允许在应用服务器上调用");
+        }
+        return csvExportService.exportPoorQualityDispatch(Paths.get("/tmp"), LocalDate.of(2026, 11, 21));
+    }
 
 //    @Autowired
 //    private ConfigInfoDao configInfoDao;

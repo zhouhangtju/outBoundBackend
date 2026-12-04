@@ -15,4 +15,6 @@ public class FtpConfig {
     private String password;
     private String remoteDir;
     private boolean passiveMode = true;
+    private int connectTimeout = 10000;
+    private int dataTimeout = 10000;
 }
